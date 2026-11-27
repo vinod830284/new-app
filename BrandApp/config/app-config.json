@@ -1,0 +1,290 @@
+{
+  "$comment": "The app-config API response (GET /v1/app-config), exactly as the backend will send it. Served by mock-server in development AND bundled as the offline default, so the two never drift. Change UI copy, theme, tabs, filters and listing layout here; no code changes needed.",
+  "schemaVersion": 2,
+  "update": {
+    "ios": {
+      "minimumVersion": "1.0.0",
+      "latestVersion": "1.0.0",
+      "storeUrl": "https://apps.apple.com/app/id0000000000"
+    },
+    "android": {
+      "minimumVersion": "1.0.0",
+      "latestVersion": "1.0.0",
+      "storeUrl": "https://play.google.com/store/apps/details?id=com.dummybrand.app"
+    },
+    "message": "A new version is available with important fixes."
+  },
+  "features": {
+    "authGoogle": false,
+    "authApple": false
+  },
+  "killSwitches": {
+    "checkout": false,
+    "sellerOnboarding": false
+  },
+  "security": {
+    "blockCompromisedDevices": true
+  },
+  "theme": {
+    "light": {
+      "background": "#E7E7E9",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#F1F1F3",
+      "border": "#D0D0D5",
+      "text": "#0E0E10",
+      "textMuted": "#5A5A61",
+      "primary": "#0E0E10",
+      "onPrimary": "#FFFFFF",
+      "danger": "#B42318",
+      "warning": "#7A4A00",
+      "overlay": "#0000004D",
+      "ambient1": "#FFFFFF",
+      "ambient2": "#A3A3AB",
+      "ambient3": "#C6C6CC"
+    },
+    "dark": {
+      "background": "#050506",
+      "surface": "#141416",
+      "surfaceAlt": "#1D1D20",
+      "border": "#2C2C31",
+      "text": "#F4F4F5",
+      "textMuted": "#A1A1AA",
+      "primary": "#F4F4F5",
+      "onPrimary": "#050506",
+      "danger": "#F87171",
+      "warning": "#FACC15",
+      "overlay": "#000000B3",
+      "ambient1": "#45454C",
+      "ambient2": "#232327",
+      "ambient3": "#34343A"
+    }
+  },
+  "strings": {
+    "en": {
+      "shop.title": "The Edit",
+      "shop.subtitle": "New season essentials"
+    }
+  },
+  "splash": {
+    "minDurationMs": 1400
+  },
+  "auth": {
+    "countries": [
+      {
+        "iso": "IN",
+        "dialCode": "+91",
+        "nationalNumberLength": 10,
+        "name": "India"
+      }
+    ]
+  },
+  "navigation": {
+    "buyerTabs": [
+      {
+        "id": "shop",
+        "labelKey": "tabs.shop",
+        "icon": "home"
+      },
+      {
+        "id": "wishlist",
+        "labelKey": "tabs.wishlist",
+        "icon": "heart",
+        "permission": "wishlist:use"
+      },
+      {
+        "id": "bag",
+        "labelKey": "tabs.bag",
+        "icon": "bag",
+        "permission": "cart:use"
+      },
+      {
+        "id": "account",
+        "labelKey": "tabs.account",
+        "icon": "user"
+      }
+    ],
+    "sellerTabs": [
+      {
+        "id": "sellerDashboard",
+        "labelKey": "tabs.seller",
+        "icon": "grid",
+        "permission": "seller:dashboard"
+      },
+      {
+        "id": "sellerProducts",
+        "labelKey": "tabs.sellerProducts",
+        "icon": "list",
+        "permission": "seller:manage-products"
+      },
+      {
+        "id": "sellerOrders",
+        "labelKey": "tabs.sellerOrders",
+        "icon": "bag",
+        "permission": "seller:manage-products"
+      },
+      {
+        "id": "account",
+        "labelKey": "tabs.account",
+        "icon": "user"
+      }
+    ]
+  },
+  "listing": {
+    "layout": "grid",
+    "columns": 2,
+    "pageSize": 20,
+    "sortOptions": [
+      {
+        "id": "popular",
+        "labelKey": "shop.sort.popular"
+      },
+      {
+        "id": "newest",
+        "labelKey": "shop.sort.newest"
+      },
+      {
+        "id": "price_asc",
+        "labelKey": "shop.sort.priceAsc"
+      },
+      {
+        "id": "price_desc",
+        "labelKey": "shop.sort.priceDesc"
+      },
+      {
+        "id": "discount",
+        "labelKey": "shop.sort.discount"
+      }
+    ],
+    "filters": [
+      {
+        "id": "size",
+        "type": "multi",
+        "field": "sizes",
+        "labelKey": "shop.size"
+      },
+      {
+        "id": "colour",
+        "type": "swatch",
+        "field": "colours",
+        "labelKey": "shop.colour"
+      },
+      {
+        "id": "brand",
+        "type": "multi",
+        "field": "brands",
+        "labelKey": "shop.brand"
+      },
+      {
+        "id": "price",
+        "type": "buckets",
+        "field": "price",
+        "labelKey": "shop.priceLabel",
+        "buckets": [
+          {
+            "id": "under1000",
+            "maxMinor": 99999
+          },
+          {
+            "id": "1000to2000",
+            "minMinor": 100000,
+            "maxMinor": 199999
+          },
+          {
+            "id": "2000to5000",
+            "minMinor": 200000,
+            "maxMinor": 499999
+          },
+          {
+            "id": "over5000",
+            "minMinor": 500000
+          }
+        ]
+      },
+      {
+        "id": "rating",
+        "type": "rating",
+        "field": "minRating",
+        "labelKey": "shop.rating"
+      },
+      {
+        "id": "instock",
+        "type": "toggle",
+        "field": "inStock",
+        "labelKey": "shop.inStockOnly"
+      }
+    ],
+    "colourSwatches": {
+      "Black": "#111111",
+      "White": "#FFFFFF",
+      "Navy": "#1F2A44",
+      "Maroon": "#5C1A1B",
+      "Olive": "#556B2F",
+      "Mustard": "#C9A227",
+      "Beige": "#D9C7A7",
+      "Teal": "#1F6F6B"
+    }
+  },
+  "home": {
+    "categoryImage": "https://picsum.photos/seed/{slug}-tile/240/240?grayscale",
+    "banners": [
+      {
+        "id": "festive",
+        "eyebrowKey": "home.banners.festive.eyebrow",
+        "titleKey": "home.banners.festive.title",
+        "subtitleKey": "home.banners.festive.subtitle",
+        "image": "https://picsum.photos/seed/brandapp-festive/1200/700?grayscale",
+        "query": {
+          "categoryId": "cat_ethnic-sets"
+        }
+      },
+      {
+        "id": "denim",
+        "eyebrowKey": "home.banners.denim.eyebrow",
+        "titleKey": "home.banners.denim.title",
+        "subtitleKey": "home.banners.denim.subtitle",
+        "image": "https://picsum.photos/seed/brandapp-denim/1200/700?grayscale",
+        "query": {
+          "categoryId": "cat_jeans"
+        }
+      },
+      {
+        "id": "under999",
+        "eyebrowKey": "home.banners.under999.eyebrow",
+        "titleKey": "home.banners.under999.title",
+        "subtitleKey": "home.banners.under999.subtitle",
+        "image": "https://picsum.photos/seed/brandapp-under999/1200/700?grayscale",
+        "query": {
+          "maxPriceMinor": 99900,
+          "sort": "price_asc"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "id": "under999",
+        "titleKey": "home.rows.under999",
+        "query": {
+          "maxPriceMinor": 99900,
+          "sort": "price_asc"
+        },
+        "limit": 10
+      },
+      {
+        "id": "newIn",
+        "titleKey": "home.rows.newIn",
+        "query": {
+          "sort": "newest"
+        },
+        "limit": 10
+      },
+      {
+        "id": "ethnic",
+        "titleKey": "home.rows.ethnic",
+        "query": {
+          "categoryId": "cat_kurtas"
+        },
+        "limit": 10
+      }
+    ]
+  }
+}

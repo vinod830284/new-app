@@ -1,0 +1,56 @@
+# Resolve react_native_pods.rb with node to allow for hoisting
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native/scripts/react_native_pods.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
+
+platform :ios, min_ios_version_supported
+prepare_react_native_project!
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+end
+
+target 'BrandApp' do
+  # Local module: covers sensitive screens while the screen is recorded/mirrored (src/core/security/screenProtection.ts).
+  pod 'BrandPrivacyCover', :path => './LocalPods/BrandPrivacyCover'
+
+  config = use_native_modules!
+
+  use_react_native!(
+    :path => config[:reactNativePath],
+    # An absolute path to your application root.
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  post_install do |installer|
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
+    )
+
+    # react-native-config: build configuration → env file.
+    # To add QA/Staging on iOS, duplicate Debug/Release into Debug-Staging/Release-Staging
+    # (Xcode → Project → Info → Configurations) and add them here. Until then,
+    # `ENVFILE=.env.staging npm run ios` selects an env for local runs.
+    envfiles = {
+      'Debug' => ENV.fetch('ENVFILE', '.env.development'),
+      'Release' => ENV.fetch('ENVFILE', '.env.production'),
+      'Debug-QA' => '.env.qa',
+      'Release-QA' => '.env.qa',
+      'Debug-Staging' => '.env.staging',
+      'Release-Staging' => '.env.staging',
+    }
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'react-native-config'
+      target.build_configurations.each do |build_config|
+        build_config.build_settings['ENVFILE'] = envfiles.fetch(build_config.name, '.env.development')
+      end
+    end
+  end
+end

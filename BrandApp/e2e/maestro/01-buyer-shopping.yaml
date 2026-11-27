@@ -1,0 +1,65 @@
+# Critical buyer path: phone sign-in (existing demo number) → shop → filter drawer → product → save
+# → wishlist → sign out. APP_ID / URL_SCHEME come from `npm run e2e` (dev flavor).
+# clearState wipes app data, so the install guard also clears Keychain leftovers.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-phone
+    timeout: 15000
+- tapOn:
+    id: login-phone
+- inputText: '9000000001'
+- pressKey: Enter
+# Development builds show the code (no SMS without a backend). Copy it and paste it into the
+# focused code field, which keeps only the digits and submits when complete.
+- extendedWaitUntil:
+    visible:
+      id: dev-code
+    timeout: 10000
+- copyTextFrom:
+    id: dev-code
+- pasteText
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 15000
+- tapOn:
+    id: shop-category-cat_jeans
+- tapOn:
+    id: shop-filters-toggle
+- tapOn:
+    id: filter-size-32
+- assertVisible: Filter (1)
+- waitForAnimationToEnd # the list refetches after a filter change
+- tapOn:
+    id: shop-filters-apply
+- extendedWaitUntil:
+    notVisible:
+      id: shop-filters-apply
+    timeout: 3000
+- tapOn:
+    id: 'product-row-.*'
+    index: 0
+- assertVisible:
+    id: product-detail
+- tapOn:
+    id: 'save-.*'
+- assertVisible: Remove from wishlist
+- openLink: ${URL_SCHEME}://wishlist
+- assertVisible:
+    id: 'product-row-.*'
+- openLink: ${URL_SCHEME}://account
+- scrollUntilVisible:
+    element:
+      id: logout-button
+    # The last item on the page can't be centred above the floating glass tab bar: require it fully
+    # visible instead.
+    visibilityPercentage: 100
+- waitForAnimationToEnd # let the scroll settle before tapping
+- tapOn:
+    id: logout-button
+- assertVisible:
+    id: login-send-code

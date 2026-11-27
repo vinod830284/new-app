@@ -1,0 +1,21 @@
+# A wrong code shows one friendly message and keeps the user on the code step.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-phone
+    timeout: 15000
+- tapOn:
+    id: login-phone
+- inputText: '9000000001'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: login-code-step
+    timeout: 10000
+- inputText: '000000'
+- assertVisible: "That code isn't right. Check it and try again."
+- assertVisible:
+    id: login-code-step

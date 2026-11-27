@@ -1,0 +1,9 @@
+# Requires a signed-in session (run after 01 without clearState) — verifies deep-link routing.
+appId: com.appblueprint.dev
+---
+- launchApp
+- openLink: appblueprint://products/5
+- assertVisible:
+    id: product-detail
+- openLink: appblueprint://products/not-a-number
+- assertVisible: Link not recognised

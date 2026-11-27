@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Release environment to build
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck · Lint · Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run brand:check
+      - run: npm run codemap:check
+      - run: npm run format:check
+      - run: npm run test:ci
+      - name: Production JS bundle (catches bundler/Babel issues Jest cannot)
+        run: npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/index.android.bundle
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+      - name: Dependency audit (runtime dependencies)
+        # Known advisories are in build-time glob tooling only (see docs/PRODUCTION_READINESS.md).
+        run: npm audit --omit=dev --audit-level=critical
+
+  # Pull requests: prove the native app compiles (debug, development env; needs no secrets).
+  android-debug:
+    name: Android debug build (PR)
+    if: github.event_name == 'pull_request'
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: npm ci
+      - name: Build
+        working-directory: android
+        run: ENVFILE=.env.development ./gradlew assembleDevDebug
+
+  # main / manual: a releasable build. Never on pull requests (no secrets there, and a release build
+  # without RASP values crashes on launch by design).
+  android:
+    name: Android ${{ github.event.inputs.environment || 'staging' }} release build
+    if: github.event_name != 'pull_request'
+    needs: quality
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: ${{ github.event.inputs.environment || 'staging' }}
+      # Public-by-design values injected per environment from GitHub Environments.
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+      # Runtime-integrity identity of THIS build (required in staging/prod; see env.ts).
+      RASP_WATCHER_EMAIL: ${{ secrets.RASP_WATCHER_EMAIL }}
+      RASP_ANDROID_CERT_HASHES: ${{ secrets.RASP_ANDROID_CERT_HASHES }}
+      RASP_IOS_TEAM_ID: ${{ secrets.RASP_IOS_TEAM_ID }}
+      # Source-map + native symbol upload for this exact release.
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_DISABLE_AUTO_UPLOAD: ${{ secrets.SENTRY_AUTH_TOKEN == '' }}
+    environment: ${{ github.event.inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: npm ci
+      - name: Inject environment values into the env file
+        run: |
+          FILE=".env.${APP_ENV}"
+          sed -i "s|^SENTRY_DSN=.*|SENTRY_DSN=${SENTRY_DSN}|" "$FILE"
+          sed -i "s|^POSTHOG_API_KEY=.*|POSTHOG_API_KEY=${POSTHOG_API_KEY}|" "$FILE"
+          sed -i "s|^RASP_WATCHER_EMAIL=.*|RASP_WATCHER_EMAIL=${RASP_WATCHER_EMAIL}|" "$FILE"
+          sed -i "s|^RASP_ANDROID_CERT_HASHES=.*|RASP_ANDROID_CERT_HASHES=${RASP_ANDROID_CERT_HASHES}|" "$FILE"
+          sed -i "s|^RASP_IOS_TEAM_ID=.*|RASP_IOS_TEAM_ID=${RASP_IOS_TEAM_ID}|" "$FILE"
+      - name: Release gate (always, before building)
+        run: node scripts/check-release-env.js "$APP_ENV"
+      - name: Decode upload keystore
+        if: env.APP_ENV == 'production'
+        run: echo "${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}" | base64 -d > android/app/upload.keystore
+      - name: Build
+        working-directory: android
+        run: |
+          FLAVOR=$([ "$APP_ENV" = "production" ] && echo Prod || echo Staging)
+          ./gradlew "bundle${FLAVOR}Release" \
+            -PversionCode=${{ github.run_number }} \
+            ${{ env.APP_ENV == 'production' && format('-PAPP_UPLOAD_STORE_FILE=upload.keystore -PAPP_UPLOAD_STORE_PASSWORD={0} -PAPP_UPLOAD_KEY_ALIAS={1} -PAPP_UPLOAD_KEY_PASSWORD={2}', secrets.ANDROID_UPLOAD_STORE_PASSWORD, secrets.ANDROID_UPLOAD_KEY_ALIAS, secrets.ANDROID_UPLOAD_KEY_PASSWORD) || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ env.APP_ENV }}-${{ github.run_number }}
+          path: android/app/build/outputs/bundle/

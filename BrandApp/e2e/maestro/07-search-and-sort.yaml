@@ -1,0 +1,66 @@
+# Listing & search v2: open search from the home search bar → type → tap a suggestion (category) →
+# the shop list shows it → sort low→high in the sort sheet. Needs the API (or local data) with the
+# Phase 12 suggest endpoint. APP_ID comes from `npm run e2e` (dev flavor).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-phone
+    timeout: 15000
+- tapOn:
+    id: login-phone
+- inputText: '9000000001'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: dev-code
+    timeout: 10000
+- copyTextFrom:
+    id: dev-code
+- pasteText
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 15000
+- tapOn:
+    id: shop-search-pill
+- extendedWaitUntil:
+    visible:
+      id: search-input
+    timeout: 5000
+- tapOn:
+    id: search-input
+- inputText: 'kurta'
+# Suggestions arrive after the ~250 ms debounce.
+- extendedWaitUntil:
+    visible:
+      id: search-suggest-category-cat_kurtas
+    timeout: 10000
+# The category group sits below the product suggestions, behind the keyboard. Maestro counts it as
+# visible there, so swipe mid-screen first (dismisses the keyboard; no hideKeyboard on iOS).
+- swipe:
+    start: 50%, 60%
+    end: 50%, 30%
+- waitForAnimationToEnd
+- tapOn:
+    id: search-suggest-category-cat_kurtas
+- extendedWaitUntil:
+    visible:
+      id: 'product-row-.*'
+    timeout: 10000
+- tapOn:
+    id: shop-sort-toggle
+- extendedWaitUntil:
+    visible:
+      id: shop-sort-price_asc
+    timeout: 5000
+- tapOn:
+    id: shop-sort-price_asc
+- extendedWaitUntil:
+    notVisible:
+      id: shop-sort-price_asc
+    timeout: 3000
+- assertVisible:
+    id: 'product-row-.*'

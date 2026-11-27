@@ -1,0 +1,34 @@
+# A number with no account: code → name → account created and signed in. The same number later
+# signs in to that account (covered by unit tests).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-phone
+    timeout: 15000
+- tapOn:
+    id: login-phone
+- inputText: '9812345678'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: dev-code
+    timeout: 10000
+- copyTextFrom:
+    id: dev-code
+- pasteText
+- extendedWaitUntil:
+    visible:
+      id: login-profile-step
+    timeout: 10000
+- tapOn:
+    id: login-name
+- inputText: Priya Sharma
+- tapOn:
+    id: login-create-account
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 15000

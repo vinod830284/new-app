@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run validate)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npm run test *)",
+      "Bash(npm run test:ci)",
+      "Bash(npm run format)",
+      "Bash(npm run format:check)",
+      "Bash(npm run bundle:check)",
+      "Bash(npm run codemap)",
+      "Bash(npm run codemap:check)",
+      "Bash(npm run brand:check)",
+      "Bash(npm run brand:apply)",
+      "Bash(npm run env:check *)",
+      "Bash(npx jest *)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx eslint *)",
+      "Bash(npx prettier *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ]
+  }
+}

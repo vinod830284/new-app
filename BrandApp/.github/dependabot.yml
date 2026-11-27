@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      # React Native core packages must move together (react-native + @react-native/*).
+      react-native:
+        patterns: ['react-native', '@react-native/*', '@react-native-community/cli*', 'react']
+      testing:
+        patterns: ['jest', '@testing-library/*', '@types/jest']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

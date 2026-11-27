@@ -1,0 +1,15 @@
+{
+  "$comment": "SINGLE SOURCE OF TRUTH for the brand. Change values here, then run `npm run brand:apply` (syncs iOS). Android and the JS app read this file directly. applicationId/urlScheme cannot change after the first store release.",
+  "displayName": "Dummy Brand",
+  "shortName": "Dummy",
+  "legalName": "Dummy Brand Pvt. Ltd.",
+  "tagline": "Wear your story",
+  "applicationId": "com.dummybrand.app",
+  "urlScheme": "dummybrand",
+  "webHost": "dummybrand.example.com",
+  "supportEmail": "support@dummybrand.example.com",
+  "stores": {
+    "ios": "https://apps.apple.com/app/id0000000000",
+    "android": "https://play.google.com/store/apps/details?id=com.dummybrand.app"
+  }
+}

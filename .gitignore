@@ -1,0 +1,18 @@
+# Workspace-level ignores (each project also has its own .gitignore).
+# Local logins/passwords: never commit.
+LOCAL_CREDENTIALS.md
+.env
+**/.env
+*.local
+.claude/settings.local.json
+# OS / editor
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+# Build / test output
+node_modules/
+dist/
+coverage/
+**/test-results/
+*.log

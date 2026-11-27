@@ -1,0 +1,94 @@
+# Buyer checkout: product → add to bag → bag (badge, quantity) → checkout → new address →
+# place order (cash on delivery) → confirmation → order detail → order history.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-phone
+    timeout: 15000
+- tapOn:
+    id: login-phone
+- inputText: '9000000001'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: dev-code
+    timeout: 10000
+- copyTextFrom:
+    id: dev-code
+- pasteText
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 15000
+- openLink: ${URL_SCHEME}://products/prd_0001
+- extendedWaitUntil:
+    visible:
+      id: product-detail
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: 'product-size-.*'
+      enabled: true
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: 'product-size-.*'
+    enabled: true
+    index: 0
+- tapOn:
+    id: product-add-to-bag
+- assertVisible:
+    id: added-to-bag
+- tapOn:
+    id: product-view-bag
+- assertVisible:
+    id: 'bag-line-.*'
+- assertVisible:
+    id: tab-bag-badge
+- tapOn:
+    id: bag-checkout
+- assertVisible:
+    id: checkout-screen
+- tapOn:
+    id: checkout-add-address
+# Fill the form with the keyboard's Next key, like a user (fields below the keyboard can't be tapped).
+- tapOn:
+    id: address-fullName
+- inputText: Asha Buyer
+- pressKey: Enter
+- inputText: 12 MG Road
+- pressKey: Enter
+- pressKey: Enter # area (optional)
+- inputText: Bengaluru
+- pressKey: Enter
+- inputText: Karnataka
+- pressKey: Enter
+- inputText: '560001'
+# The number pad's Done key submits the form (last field). Not hideKeyboard: on iOS it can
+# background the app.
+- tapOn: Done
+- extendedWaitUntil:
+    visible:
+      id: checkout-screen
+    timeout: 10000
+# The address card is one radio for screen readers: its label is the whole address.
+- assertVisible: 'Asha Buyer.*'
+- extendedWaitUntil:
+    visible:
+      id: checkout-place-order
+      enabled: true
+    timeout: 15000
+- tapOn:
+    id: checkout-place-order
+- extendedWaitUntil:
+    visible:
+      id: order-placed
+    timeout: 10000
+- tapOn:
+    id: order-placed-view
+- assertVisible:
+    id: order-detail
+- assertVisible: Asha Buyer

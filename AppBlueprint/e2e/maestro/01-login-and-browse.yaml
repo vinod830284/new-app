@@ -1,0 +1,27 @@
+# Critical path: sign in → product list → product detail → sign out.
+# Run: npm run mock:config & npm run e2e   (requires the dev build on a simulator/emulator)
+appId: com.appblueprint.dev
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: login-username
+- inputText: emilys
+- tapOn:
+    id: login-password
+- inputText: emilyspass
+- tapOn:
+    id: login-submit
+- assertVisible:
+    id: product-list
+- tapOn:
+    id: product-row-1
+- assertVisible:
+    id: product-detail
+- back
+- tapOn:
+    id: tab-settings
+- tapOn:
+    id: logout-button
+- assertVisible:
+    id: login-submit

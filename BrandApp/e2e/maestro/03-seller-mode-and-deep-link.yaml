@@ -1,0 +1,41 @@
+# Approved seller (existing number): seller mode shows the dashboard tab (permission from the user
+# API), switching back restores buyer tabs; a product link opens the detail screen.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-phone
+    timeout: 15000
+- tapOn:
+    id: login-phone
+- inputText: '9000000002'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: dev-code
+    timeout: 10000
+- copyTextFrom:
+    id: dev-code
+- pasteText
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 15000
+- openLink: ${URL_SCHEME}://account
+# The "Selling" card sits right under the profile, so no scrolling is needed.
+- tapOn:
+    id: role-switch
+- assertVisible:
+    id: tab-sellerDashboard
+- assertVisible:
+    id: seller-dashboard
+- assertVisible: Indigo Threads
+- tapOn:
+    id: switch-to-buyer
+- assertVisible:
+    id: shop-screen
+- openLink: ${URL_SCHEME}://products/prd_0001
+- assertVisible:
+    id: product-detail

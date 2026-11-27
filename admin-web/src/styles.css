@@ -1,0 +1,128 @@
+/*
+ * Same palette and design system as the mobile app (BrandApp/config/app-config.json theme + shared/theme/tokens.ts):
+ * monochrome grey/black colour field, layered glass (blur + opacity + light rim), pill controls,
+ * uppercase labels, display titles. Light/dark follow the system like the app.
+ */
+:root {
+  --bg: #E7E7E9; --surface: #FFFFFF; --surface-alt: #F1F1F3; --text: #0E0E10; --muted: #5A5A61; --border: #D0D0D5;
+  --primary: #0E0E10; --on-primary: #FFFFFF; --danger: #B42318; --success: #0E0E10; --warning: #7A4A00;
+  --accent: #0E0E10; --accent-text: #0E0E10; --on-accent: #FFFFFF;
+  --ink: #0E0E10; --ink-2: #1D1D20; --on-ink: #F4F4F5; --on-ink-muted: rgba(244, 244, 245, 0.75);
+  --a1: #FFFFFF; --a2: #A3A3AB; --a3: #C6C6CC;
+  --glass: rgba(255, 255, 255, 0.5); --glass-strong: rgba(255, 255, 255, 0.72);
+  --rim: rgba(255, 255, 255, 0.75); --shadow: 0 12px 32px rgba(0, 0, 0, 0.08); --hover: rgba(14, 14, 16, 0.06);
+  --scrim: rgba(0, 0, 0, 0.3);
+  --r-sm: 12px; --r-md: 18px; --r-lg: 26px; --pill: 999px;
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #050506; --surface: #141416; --surface-alt: #1D1D20; --text: #F4F4F5; --muted: #A1A1AA; --border: #2C2C31;
+    --primary: #F4F4F5; --on-primary: #050506; --danger: #F87171; --success: #F4F4F5; --warning: #FACC15;
+    --accent: #F4F4F5; --accent-text: #F4F4F5; --on-accent: #050506;
+    --ink: #0E0E10; --ink-2: #1D1D20; --on-ink: #F4F4F5; --on-ink-muted: rgba(244, 244, 245, 0.75);
+    --a1: #45454C; --a2: #232327; --a3: #34343A;
+    --glass: rgba(20, 20, 22, 0.55); --glass-strong: rgba(20, 20, 22, 0.75);
+    --rim: rgba(255, 255, 255, 0.09); --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --hover: rgba(244, 244, 245, 0.08);
+    --scrim: rgba(0, 0, 0, 0.6);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text);
+  background:
+    radial-gradient(70% 55% at 8% 6%, var(--a1), transparent 70%),
+    radial-gradient(65% 55% at 100% 38%, var(--a2), transparent 70%),
+    radial-gradient(75% 55% at 15% 96%, var(--a3), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Type (tokens.typography) */
+h1 { margin: 0; font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.5px; }
+h2 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; }
+.label { margin: 0; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.muted { margin: 0; color: var(--muted); font-size: 15px; line-height: 21px; }
+.caption { margin: 0; color: var(--muted); font-size: 13px; line-height: 18px; }
+.error { margin: 0; color: var(--danger); }
+
+/* Glass (GlassSurface / GlassCard / frosted rows) */
+.glass {
+  background: var(--glass-strong); border: 1px solid var(--rim); box-shadow: var(--shadow);
+  backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+.frosted { background: var(--glass); border: 1px solid var(--rim); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.card { border-radius: var(--r-md); padding: 20px; }
+
+/* Controls (Button, ChoiceChips, TextField) */
+button {
+  font: inherit; font-size: 13px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase;
+  min-height: 44px; padding: 0 20px; border-radius: var(--pill); cursor: pointer;
+  border: 1px solid var(--text); background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--text);
+  transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
+}
+button:hover:not(:disabled) { background: var(--hover); }
+button:active:not(:disabled) { transform: scale(0.98); }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.primary:hover:not(:disabled) { background: var(--primary); opacity: 0.88; }
+.danger { border-color: var(--danger); color: var(--danger); }
+.ghost { border-color: transparent; background: transparent; }
+.icon { min-width: 44px; padding: 0 14px; letter-spacing: 0.6px; }
+label.field { display: grid; gap: 8px; }
+input {
+  font: inherit; font-size: 15px; color: var(--text); min-height: 48px; padding: 0 16px; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+/* Sign-in: photo + scrim + glass card, like the app's sign-in screen */
+.signin { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.signin .photo { position: relative; background: #000 url('/login.jpg') center / cover no-repeat; }
+.signin .photo::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
+.signin .brand { position: absolute; left: 48px; bottom: 56px; z-index: 1; color: #fff; }
+.signin .brand .label { color: rgba(255, 255, 255, 0.85); }
+.signin .panel { display: grid; place-items: center; padding: 24px; }
+.signin form { width: min(400px, 100%); display: grid; gap: 16px; border-radius: var(--r-lg); padding: 28px; }
+@media (max-width: 800px) {
+  .signin { grid-template-columns: 1fr; }
+  .signin .photo { display: none; }
+}
+
+/* App shell: floating glass header + segmented glass capsule (AppHeader + AppTabBar) */
+.page { max-width: 1040px; margin: 0 auto; padding: 16px 16px 120px; display: grid; gap: 20px; }
+.topbar { position: sticky; top: 12px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: var(--pill); padding: 8px 8px 8px 22px; }
+.topbar .who { display: flex; align-items: center; gap: 10px; }
+.title { display: grid; gap: 4px; padding: 8px 4px 0; }
+.segments { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2; display: flex; gap: 4px; padding: 4px; border-radius: var(--pill); max-width: calc(100% - 32px); overflow-x: auto; }
+.segments button { border: 0; background: transparent; min-height: 52px; padding: 0 18px; font-size: 10px; letter-spacing: 1px; display: grid; place-items: center; gap: 2px; }
+.segments button .count { font-size: 15px; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.segments button[aria-pressed='true'] { background: var(--hover); }
+
+/* Stats (seller dashboard style) */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+@media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+.stat { border-radius: var(--r-md); padding: 16px; display: grid; gap: 4px; }
+.stat strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+
+/* Rows (frosted list rows) */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.row { border-radius: var(--r-md); padding: 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; }
+.avatar { width: 48px; height: 48px; border-radius: var(--pill); display: grid; place-items: center; font-weight: 700; background: var(--primary); color: var(--on-primary); }
+.row .meta { display: grid; gap: 4px; min-width: 0; }
+.row .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.row .actions input { min-height: 44px; width: 200px; }
+@media (max-width: 760px) {
+  .row { grid-template-columns: auto 1fr; }
+  .row .actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .row .actions input { width: 100%; }
+}
+.badge { justify-self: start; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: var(--pill); border: 1px solid var(--border); color: var(--muted); }
+.badge.approved { border-color: var(--success); color: var(--success); }
+.badge.rejected, .badge.suspended { border-color: var(--danger); color: var(--danger); }
+.empty { text-align: center; padding: 48px 20px; display: grid; gap: 8px; }
+.skeleton { height: 82px; border-radius: var(--r-md); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } button { transition: none; } }

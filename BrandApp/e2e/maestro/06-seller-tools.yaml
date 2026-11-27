@@ -1,0 +1,64 @@
+# Approved seller: seller mode → Products → new product (validation, colour/size/stock) → save as
+# draft → listed as Draft; Orders tab reachable. Photos are covered by the integration tests (the
+# system photo picker is not driven here).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-phone
+    timeout: 15000
+- tapOn:
+    id: login-phone
+- inputText: '9000000002'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: dev-code
+    timeout: 10000
+- copyTextFrom:
+    id: dev-code
+- pasteText
+- extendedWaitUntil:
+    visible:
+      id: shop-screen
+    timeout: 15000
+- openLink: ${URL_SCHEME}://account
+- tapOn:
+    id: role-switch
+- assertVisible:
+    id: seller-dashboard
+- tapOn:
+    id: tab-sellerProducts
+- tapOn:
+    id: seller-products-add
+- assertVisible:
+    id: product-editor
+- tapOn:
+    id: editor-title
+- inputText: Maestro Linen Kurta
+- pressKey: Enter # → price
+- inputText: '1499'
+# Tap a section label to close the number pad (not hideKeyboard: it can background the app), then
+# scroll with mid-screen swipes (a swipe from the bottom edge is the iOS home gesture).
+- tapOn: 'Details'
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- waitForAnimationToEnd
+- tapOn:
+    id: editor-colour-White
+- tapOn:
+    id: editor-size-M
+- tapOn:
+    id: editor-save-draft
+# Each product row is one button for screen readers: its label combines status, name and price.
+- extendedWaitUntil:
+    visible: '.*Maestro Linen Kurta.*'
+    timeout: 10000
+- assertVisible: '.*DRAFT.*Maestro Linen Kurta.*|.*Draft.*Maestro Linen Kurta.*'
+- tapOn:
+    id: tab-sellerOrders
+- assertVisible:
+    id: seller-orders
